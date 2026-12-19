@@ -41,8 +41,15 @@ public final class CarbsEntryScreen: BaseScreen {
     
     public func setCarbsConsumedTextField(carbsAmount: String) {
         _ = carbsConsumedTextField.safeExists
-        carbsConsumedTextField.doubleTap()
-        carbsConsumedTextField.typeText(carbsAmount)
+        // A double tap doesn't always select the old amount, and typing then appends to it.
+        for _ in 1...3 {
+            carbsConsumedTextField.doubleTap()
+            carbsConsumedTextField.typeText(carbsAmount)
+            let value = getCarbsAmountValue
+            if value == carbsAmount { return }
+            Swift.print("CARBS-RETRY typed \(carbsAmount), field shows \(value)")
+        }
+        XCTAssertEqual(getCarbsAmountValue, carbsAmount, "Carbs amount field")
     }
     
     public func setFoodType(foodType: String) {

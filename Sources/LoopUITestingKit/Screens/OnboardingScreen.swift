@@ -11,7 +11,8 @@ public final class OnboardingScreen: BaseScreen {
     
     // MARK: Elements
     
-    private var welcomeTitleText: XCUIElement { app.staticTexts["Welcome to Tidepool Loop"] }
+    private var welcomeTitleText: XCUIElement { app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Welcome to'")).firstMatch }
+    private var welcomeLogo: XCUIElement { app.images["loopLogo"] }
     private var skipOnboardingAlert: XCUIElement {
         app.alerts["Are you sure you want to skip the rest of onboarding (and use simulators)?"]
     }
@@ -54,7 +55,9 @@ public final class OnboardingScreen: BaseScreen {
     }
     
     public func tapForDurationWelcomTitle() {
-        if welcomeTitleText.safeExists {
+        if welcomeLogo.safeExists {
+            welcomeLogo.press(forDuration: 3)
+        } else if welcomeTitleText.safeExists {
             welcomeTitleText.press(forDuration: 2.5)
         }
     }
@@ -105,10 +108,20 @@ public final class OnboardingScreen: BaseScreen {
     }
     
     public func dontAllowHelthKitAuthorization() {
-        if alertDontAllowButton.waitForExistence(timeout: longWait) {
+        let healthAccess = app.navigationBars["Health Access"]
+        guard healthAccess.waitForExistence(timeout: longWait) else { return }
+        if alertDontAllowButton.exists {
             alertDontAllowButton.tap()
             okAlertButton.safeTap()
+            return
         }
+        // iOS 27 puts the buttons at the end of the sheet's scroll view.
+        let dontAllow = app.buttons["Don’t Allow"].firstMatch
+        for _ in 0..<6 where !(dontAllow.exists && dontAllow.isHittable) {
+            app.swipeUp()
+        }
+        dontAllow.safeTap()
+        if okAlertButton.waitForExistence(timeout: 3) { okAlertButton.tap() }
     }
     
     // MARK: Verifications

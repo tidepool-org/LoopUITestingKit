@@ -21,8 +21,9 @@ public final class PasscodeScreen: BaseScreen {
     }
     
     public func cancelPasscode() {
-        passcodeEntry.safeTap()
-        passcodeEntry.typeText("\n")
+        // iOS 27 disables Return while the passcode is empty, so close the sheet instead.
+        _ = passcodeEntry.safeExists
+        springBoard.buttons["Cancel"].safeTap()
     }
     
     // MARK: Verifications
