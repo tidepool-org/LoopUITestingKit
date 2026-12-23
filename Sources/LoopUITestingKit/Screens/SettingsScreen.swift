@@ -51,13 +51,13 @@ public final class SettingsScreen: BaseScreen {
         
     public func tapInsulinPump() { insulinPump.safeTap() }
     public func tapPumpSimulatorDoneButton() { pumpSimulatorDoneButton.safeTap() }
-    public func tapCGMManager() { cgm.safeTap() }
+    public func tapCGMManager() { cgm.scrollToAndTap(in: app) }
     public func tapSettingsDoneButton() { settingsDoneButton.safeTap() }
     public func tapAlertManagementButton() { alertManagementButton.safeTap() }
     public func tapiOsPermissionsButton() { iOsPermissionsButton.safeTap() }
     public func tapManageIosPermissionsButton() { manageIosPermissionsButton.safeTap() }
-    public func tapTherapySettingsButton() { therapySettingsButton.safeTap() }
-    public func tapPresetsButton() { presetsButton.safeTap() }
+    public func tapTherapySettingsButton() { therapySettingsButton.scrollToAndTap(in: app) }
+    public func tapPresetsButton() { presetsButton.scrollToAndTap(in: app) }
     
     public func toggleClosedLoop() {
         closedLoopToggle.safeTap()

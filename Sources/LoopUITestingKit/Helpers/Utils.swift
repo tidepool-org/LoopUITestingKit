@@ -20,6 +20,18 @@ extension XCUIElement {
         }
     }
     
+    /// Scrolls `container` until the element can be tapped; DIY Loop's settings list is longer than Tidepool's.
+    /// Drags without momentum, since a swipe flings past rows in the middle of the list.
+    func scrollToAndTap(in container: XCUIElement, maxDrags: Int = 8) {
+        let element = firstMatch
+        for _ in 0..<maxDrags where !(element.exists && element.isHittable) {
+            let start = container.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+            let end = container.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35))
+            start.press(forDuration: 0.05, thenDragTo: end)
+        }
+        element.safeTap()
+    }
+
     func tapIfExists(timeout: Double) -> Bool {
         let exists = waitForExistence(timeout: timeout)
         if exists {
@@ -198,16 +210,16 @@ extension XCUIApplication {
         testInfo: XCTestCase
     ) -> Bool {
         let expectation = XCTestExpectation(description: "End timer if \(expectedState()) is true")
-        var counter = 0
+        // Elapsed time, not timer ticks: each check is a slow query, so ticks get skipped under load.
+        let start = Date()
         var actualMatch: Bool = false
         var timer: Timer?
-        
+
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
-            counter += 1
             guard expectedState() else { return }
-            
+
             timer?.invalidate()
-            actualMatch = counter >= passAfterSeconds
+            actualMatch = Date().timeIntervalSince(start) >= TimeInterval(passAfterSeconds)
             expectation.fulfill()
         }
         testInfo.executionTimeAllowance = TimeInterval(failAfterSeconds + 1)

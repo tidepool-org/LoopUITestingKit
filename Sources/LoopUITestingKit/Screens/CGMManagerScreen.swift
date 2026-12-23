@@ -73,7 +73,7 @@ public final class CGMManagerScreen: BaseScreen {
     public func tapLowGlucoseThresholdCell() { lowGlucoseThresholdCell.safeTap() }
     public func tapUrgentLowGlucoseThresholdCell() { urgentLowGlucoseThresholdCell.safeTap() }
     public func tapTrendCell() { trendCell.safeTap() }
-    public func tapIssueAlertsCell() { issueAlertsCell.safeTap() }
+    public func tapIssueAlertsCell() { issueAlertsCell.scrollToAndTap(in: app) }
     public func tapPercentCompletedCell() { percentCompletedCell.safeTap() }
     public func setMeasurementFrequency(frequency: MeasurementFrequency) { app.staticTexts[frequency.rawValue].safeTap() }
     

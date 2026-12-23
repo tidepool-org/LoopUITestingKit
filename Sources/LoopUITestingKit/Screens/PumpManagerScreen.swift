@@ -21,8 +21,10 @@ public final class PumpManagerScreen: BaseScreen {
         app.descendants(matching: .any).matching(identifier: "mockPumpSettingsReservoirRemaining").firstMatch
     }
     private var reservoirRemainingTextField: XCUIElement { app.descendants(matching: .any).textFields.firstMatch }
-    private var pumpSettingsBackButton: XCUIElement { app.navigationBars.buttons["Back"] }
-    private var reservoirRemainingBackButton: XCUIElement { app.navigationBars.firstMatch.buttons["Back"] }
+    // DIY's back button is labelled with the previous screen's title.
+    private var backButtonPredicate: NSPredicate { NSPredicate(format: "identifier == 'BackButton' OR label == 'Back'") }
+    private var pumpSettingsBackButton: XCUIElement { app.navigationBars.buttons.matching(backButtonPredicate).firstMatch }
+    private var reservoirRemainingBackButton: XCUIElement { app.navigationBars.firstMatch.buttons.matching(backButtonPredicate).firstMatch }
     private var detectOcclusionButton: XCUIElement { app.staticTexts["Detect Occlusion"] }
     private var resolveOcclusionButton: XCUIElement { app.staticTexts["Resolve Occlusion"] }
     private var causePumpErrorButton: XCUIElement { app.staticTexts["Cause Pump Error"] }

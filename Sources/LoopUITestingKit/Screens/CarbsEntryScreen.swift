@@ -14,7 +14,11 @@ public final class CarbsEntryScreen: BaseScreen {
     private var simpleMealCalculatorTitleText: XCUIElement { app.navigationBars.staticTexts["Simple Meal Calculator"] }
     private var cancelCarbsEntryButton: XCUIElement { app.navigationBars.buttons["Cancel"] }
     private var carbEntryTitleText: XCUIElement { app.navigationBars.staticTexts["Add Carb Entry"] }
-    private var carbsConsumedTextField: XCUIElement { app.otherElements["textField_CarbsAmount"] }
+    // The combined row and its text field can both carry this identifier; the field is the innermost.
+    private var carbsConsumedTextField: XCUIElement {
+        let matches = app.otherElements.matching(identifier: "textField_CarbsAmount")
+        return matches.element(boundBy: max(matches.count - 1, 0))
+    }
     private var continueButton: XCUIElement { app.buttons["button_Continue"] }
     private var favoriteFoodsCollection: XCUIElement { app.collectionViews.firstMatch }
     private var consumeTimeText: XCUIElement { app.staticTexts["text_TimeCarbEntry"] }
@@ -41,8 +45,15 @@ public final class CarbsEntryScreen: BaseScreen {
     
     public func setCarbsConsumedTextField(carbsAmount: String) {
         _ = carbsConsumedTextField.safeExists
-        carbsConsumedTextField.doubleTap()
-        carbsConsumedTextField.typeText(carbsAmount)
+        // A double tap doesn't always select the old amount, and typing then appends to it.
+        for _ in 1...3 {
+            carbsConsumedTextField.doubleTap()
+            carbsConsumedTextField.typeText(carbsAmount)
+            let value = getCarbsAmountValue
+            if value == carbsAmount { return }
+            Swift.print("CARBS-RETRY typed \(carbsAmount), field shows \(value)")
+        }
+        XCTAssertEqual(getCarbsAmountValue, carbsAmount, "Carbs amount field")
     }
     
     public func setFoodType(foodType: String) {
